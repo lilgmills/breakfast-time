@@ -7,6 +7,7 @@ const modalCreateItem = document.querySelector('#modal-create-inventory-item');
 
 // this stores the ID returned by setTimeout() for the timer that closes error popups
 let catchTimeout;
+let catchWarningTimeout;
 
 const cachedSVGClone = document.querySelector("svg");
 cachedSVGClone.style.visibility = "hidden";
@@ -156,7 +157,7 @@ const requestItemDeletion = async (ingredient_id) => {
         return data
     }
     catch(error) {
-        console.error(`${error}\nThere was an error with deleting item ${ingredient_id}`);
+        console.error(error, `There was an error with deleting item ${ingredient_id}`);
         return
     }
 }
@@ -182,12 +183,12 @@ const requestAddToShoppingList = async (ingredient_id) => {
             console.log("Shopping list successfully updated!");
             return true;
         } else {
-            console.error("Request failed:", response.status);
+            console.error(error, "Request failed:", response.status);
             return false;
         }
     }
     catch (error) {
-        console.error("Error sending shopping list");
+        console.error(error, "Error sending shopping list");
         return false;
     }
 }
@@ -212,12 +213,12 @@ const requestDeleteFromShoppingList = async (ingredient_id) => {
             console.log(`Shopping list successfully updated. ID = ${ingredient_id} was deleted`);
             return true;
         } else {
-            console.error("Request failed:", response.status);
+            console.error(error, "Request failed:", response.status);
             return false;
         }
     }
     catch (error) {
-        console.error("Error sending shopping list")
+        console.error(error, "Error sending shopping list")
         return false;
     }
 }
@@ -411,6 +412,10 @@ const closeCreateModal = () => {
 
     createItemModal.querySelectorAll("input[type=checkbox]").forEach(b=>b.checked = false);
     createItemModal.querySelector("input[type=text]").value = "";
+
+    // When the modal closes, any timeout is reset and the warning text is hidden
+    clearTimeout(catchWarningTimeout);
+    createItemModal.querySelector('#input-error-feedback').textContent = "";
 }
 
 addItemToInventoryButton.addEventListener("click", (event)=>{
@@ -419,22 +424,12 @@ addItemToInventoryButton.addEventListener("click", (event)=>{
     const textInput = createItemModal.querySelector("input[type=text]")
     modalBackdrop.addEventListener("click", (event)=>{
         if(!createItemModal.contains(event.target)) {
-            
-            // close the modal if the user clicks outside
-            modalBackdrop.style.visibility = "hidden";
-            createItemModal.style.visibility = "hidden";
-            
-            createItemModal.querySelectorAll("input[type=checkbox]").forEach(b=>b.checked = false);
-            textInput.value = "";
+            closeCreateModal()
         }
     })
 
     cancelCreateItem.addEventListener("click", (event)=>{
-        modalBackdrop.style.visibility = "hidden";
-        createItemModal.style.visibility = "hidden";
-        
-        createItemModal.querySelectorAll("input[type=checkbox]").forEach(b=>b.checked = false);
-        createItemModal.querySelector("input[type=text]").value = "";
+        closeCreateModal();
     })
 
     textInput.focus();
@@ -456,10 +451,15 @@ async function checkForDuplicatesOK(ingredientName) {
 }
 
 function populateErrorMessageForItemCreation(errorMessage) {
+    
+    
     const errorFeedback = document.querySelector("#input-error-feedback");
     errorFeedback.style.visibility = "visible";
     errorFeedback.textContent = errorMessage;
-    setTimeout(()=>{
+    
+    //If the error message is repopulated, clear the previous timeout and then set the new one
+    clearTimeout(catchWarningTimeout)
+    catchWarningTimeout = setTimeout(()=>{
         errorFeedback.textContent = "";
         errorFeedback.style.visibility = "hidden";
     },15000)
