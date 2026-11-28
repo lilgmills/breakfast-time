@@ -6,23 +6,23 @@ ingredient_id,ingredient_name,in_inventory
 4,apple,0
 5,granola,1
 6,chia seeds,1
-7,spinach,1
+7,spinach,0
 8,eggs,1
 9,mushrooms,0
 10,bell peppers,1
 11,cheddar cheese,1
-12,mozzarella cheese,1
+12,mozzarella cheese,0
 13,swiss cheese,0
 14,ricotta cheese,0
-15,parmesan cheese,0
+15,parmesan cheese,1
 16,cottage cheese,1
 17,peach,0
-18,walnuts,0
+18,walnuts,1
 19,peanut butter,1
 20,banana,0
-21,whole-grain bread,0
+21,whole-grain bread,1
 22,white bread,1
-23,avocado,1
+23,avocado,0
 24,tortillas,1
 25,black beans,1
 26,salsa,1
@@ -36,16 +36,10 @@ ingredient_id,ingredient_name,in_inventory
 34,whole-grain waffles,1
 35,almonds,1
 36,oatmeal,1
-37,almond butter,0
+37,almond butter,1
 38,cinnamon,1
-39,English muffins,0
+39,English muffins,1
 40,broccoli,0
 41,frozen broccoli,1
-42,2% milk,1
-43,oat milk,1
-45,Can we edit this?,0
-46,Weeop,0
-47,chewps,0
-48,New pony,0
-49,Newer pony,0
-50,skoog,1
+42,2% milk,0
+43,oat milk,0
