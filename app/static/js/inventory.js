@@ -307,8 +307,9 @@ function activateDeleteModal(ingredient_id){
     return async ()=> {
         console.log("delete modal activated for ID=" + ingredient_id);
         modalBackdrop.style.visibility = "visible";
-
         confirmModal.style.visibility = "visible";
+
+        modalBackdrop.classList.replace("create", "confirm-delete");
         
         function writeDeleteWarning(lineList) {
             const textContainer = confirmModal.querySelector("div")
@@ -341,10 +342,41 @@ function activateDeleteModal(ingredient_id){
     }
 }
 
+// well what the hell is this
 modalBackdrop.addEventListener("click", (event)=>{
-    if(!confirmModal.contains(event.target)) {
-        closeDeleteModal()
+    // We check which mode the backdrop is in and then handle by closing
+    // the corresponding modal, either create or delete
+    const backdropSetting = {
+        "confirm-delete" : {
+            "handler" : closeDeleteModal,
+            "modal" : confirmModal,
+        },
+        "create": {
+            "handler" : closeCreateModal,
+            "modal" : createItemModal,
+        }
     }
+
+
+    let mode = modalBackdrop.classList.contains("confirm-delete") ? "confirm-delete" :
+                        modalBackdrop.classList.contains("create") ? "create" :
+                        false;
+
+    if(!mode) {
+        console.error("The mode of the modal backdrop was not found");
+        return;
+    }
+
+    let setting = backdropSetting[mode]
+    let modal = setting["modal"]
+    let handler = setting["handler"]
+
+    let clickInsideModal = modal.contains(event.target);
+
+    if(!clickInsideModal) {
+        handler();
+    }
+
 })
 
 allRows.forEach((tr)=>{
@@ -418,22 +450,21 @@ const closeCreateModal = () => {
     createItemModal.querySelector('#input-error-feedback').textContent = "";
 }
 
-addItemToInventoryButton.addEventListener("click", (event)=>{
+const activateCreateItemModal = () => {
     modalBackdrop.style.visibility = "visible";
     createItemModal.style.visibility = "visible";
+
+    modalBackdrop.classList.replace("confirm-delete", "create");
     const textInput = createItemModal.querySelector("input[type=text]")
-    modalBackdrop.addEventListener("click", (event)=>{
-        if(!createItemModal.contains(event.target)) {
-            closeCreateModal()
-        }
-    })
 
     cancelCreateItem.addEventListener("click", (event)=>{
         closeCreateModal();
     })
 
     textInput.focus();
-})
+}
+
+addItemToInventoryButton.addEventListener("click", activateCreateItemModal);
 
 
 async function checkForDuplicatesOK(ingredientName) {
@@ -553,8 +584,6 @@ const newItemCreation = async (event)=>{
             closeCreateModal();
             const message = "Ingredient was successfully created"
             confirmationPopUp(message)
-            // this should belong to a reset() function
-            createItemModal.querySelector("#input-error-feedback").textContent = "";
         }
         else {
             popupErrorAndStopProcess("adding to shopping list ");
