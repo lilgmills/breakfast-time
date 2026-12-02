@@ -9,6 +9,8 @@ const formattedList = shoppingItems.map(item => item.textContent.trim());
 
 const copyNotification = document.getElementById("copied-notification");
 
+let catchPopupTimeout;
+
 selectFormat.addEventListener("change", (event)=>{
     // get the name of the new format
     const formatValue = event.target.value;
@@ -23,6 +25,8 @@ selectFormat.addEventListener("change", (event)=>{
 
 copyButton.addEventListener("click", ()=>{
     
+    clearInterval(catchPopupTimeout)
+
     const copyToolClass = copyTool.className
     const prependSymbol = prependLookup[copyToolClass]
     const PlainText = formattedList.map(item=>prependSymbol + item).join('\n');
@@ -30,9 +34,9 @@ copyButton.addEventListener("click", ()=>{
 
     copyNotification.className = "copy-triggered"
     
-    setTimeout(()=>{
+    catchPopupTimeout = setTimeout(()=>{
         copyNotification.className = "off";
-    }, 2500)
+    }, 4000)
     const body = document.querySelector('body');
     body.appendChild(copiedToClipboard);
 })
