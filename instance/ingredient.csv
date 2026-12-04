@@ -4,9 +4,9 @@ ingredient_id,ingredient_name,in_inventory
 2,blueberries,0
 3,blackberries,0
 4,apple,0
-5,granola,1
+5,granola,0
 6,chia seeds,1
-7,spinach,0
+7,spinach,1
 8,eggs,1
 9,mushrooms,0
 10,bell peppers,1
@@ -33,13 +33,13 @@ ingredient_id,ingredient_name,in_inventory
 31,frozen blackberries,0
 32,frozen bananas,1
 33,protein powder,1
-34,whole-grain waffles,1
+34,whole-grain waffles,0
 35,almonds,1
 36,oatmeal,1
 37,almond butter,1
 38,cinnamon,1
-39,English muffins,1
+39,English muffins,0
 40,broccoli,0
 41,frozen broccoli,1
-42,2% milk,0
+42,2% milk,1
 43,oat milk,0

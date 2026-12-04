@@ -1,4 +1,4 @@
-import { confirmationPopUp } from './confirmationPopup.js'
+import { confirmationPopUp , catchConfirmationPopupTimeout, catchTextReplace} from './confirmationPopup.js'
 
 const allRows = document.querySelectorAll('tr.ingredient-inventory-display');
 const confirmModal = document.querySelector("#modal-are-you-sure");
