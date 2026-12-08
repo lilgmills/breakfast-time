@@ -1,4 +1,5 @@
 import { confirmationPopUp , catchConfirmationPopupTimeout, catchTextReplace} from './confirmationPopup.js'
+import { populateErrorNotification, catchTimeout } from './populateErrorNotification.js';
 
 const allRows = document.querySelectorAll('tr.ingredient-inventory-display');
 const confirmModal = document.querySelector("#modal-are-you-sure");
@@ -6,7 +7,6 @@ const modalBackdrop = document.querySelector('#modal-backdrop');
 const modalCreateItem = document.querySelector('#modal-create-inventory-item');
 
 // this stores the ID returned by setTimeout() for the timer that closes error popups
-let catchTimeout;
 let catchWarningTimeout;
 
 const cachedSVGClone = document.querySelector("svg");
@@ -494,20 +494,6 @@ function populateErrorMessageForItemCreation(errorMessage) {
         errorFeedback.textContent = "";
         errorFeedback.style.visibility = "hidden";
     },15000)
-}
-
-
-function populateErrorNotification(errorNotificationMessage) {
-    clearTimeout(catchTimeout);
-    const errorNotificationText = document.querySelector("#error-notification");
-    errorNotificationText.textContent = errorNotificationMessage;
-    const errorNotificationDashboard = document.querySelector("#error-notification-slide-dashboard")
-    errorNotificationDashboard.classList.replace("inactive", "active");
-    const fadeOff = ()=>{
-        errorNotificationDashboard.classList.replace("active", "inactive");
-    }
-
-    catchTimeout = setTimeout(fadeOff, 5000)
 }
 
 function popupErrorAndStopProcess(errorInfo) {

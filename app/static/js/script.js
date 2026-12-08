@@ -1,6 +1,7 @@
 const allChecks = document.querySelectorAll(".shopping-item");
 const addItemsButton = document.getElementById("add-items-to-list");
 import { confirmationPopUp } from "./confirmationPopup.js";
+import { populateErrorNotification , catchTimeout} from "./populateErrorNotification.js";
 
 allChecks.forEach((checkbox)=>{
     checkbox.addEventListener("change", ()=>{
@@ -63,6 +64,7 @@ addItemsButton.addEventListener('click', async (event) => {
         }
     }
     catch (error) {
+        populateErrorNotification("Shopping list could not be updated");
         console.error(error, "Error sending shopping list")
     }
         
