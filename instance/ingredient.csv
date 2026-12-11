@@ -4,7 +4,7 @@ ingredient_id,ingredient_name,in_inventory
 2,blueberries,0
 3,blackberries,0
 4,apple,0
-5,granola,0
+5,granola,1
 6,chia seeds,1
 7,spinach,1
 8,eggs,1
@@ -38,8 +38,51 @@ ingredient_id,ingredient_name,in_inventory
 36,oatmeal,1
 37,almond butter,1
 38,cinnamon,1
-39,English muffins,0
+39,English muffins,1
 40,broccoli,0
 41,frozen broccoli,1
 42,2% milk,1
 43,oat milk,0
+44,garlic,1
+45,red bell pepper,1
+46,onion,1
+47,bagels,1
+48,vanilla extract,1
+49,hash browns,1
+50,coffee,1
+51,curry paste,1
+52,sugar,1
+53,frozen waffles,1
+54,street taco tortillas,1
+55,gouda cheese,1
+56,dark chocolate chips,1
+57,veggie breakfast sausage,1
+58,yellow bell pepper,0
+59,green bell pepper,0
+60,spaghetti noodles,1
+61,Alfredo sauce,0
+62,veggie Italian sausage,0
+63,corn starch,1
+64,soy sauce,1
+65,vegetable oil,1
+66,ginger,0
+67,rice vinegar,1
+68,brown sugar,1
+69,maple syrup,1
+70,white rice,1
+71,brown rice,1
+72,lo mein noodles,1
+73,shiitake mushrooms,0
+74,carrots,0
+75,green onion,0
+76,sesame seeds,1
+77,honey,1
+78,crushed tomatoes,0
+79,oregano,1
+80,hot dog buns,0
+81,cilantro,0
+82,cauliflower rice,0
+83,lettuce,0
+84,tomato,0
+85,sour cream,0
+86,lime,0
