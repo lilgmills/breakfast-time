@@ -103,9 +103,24 @@ const requestAddPayloadToShoppingList = async (payload) => {
     }
 }
 
+async function checkForDuplicatesOK(ingredientName) {
+    const response = await fetch("inventory/duplicates", {
+        method: "POST",
+        body: JSON.stringify({
+            "name": ingredientName,
+        }),
+        headers: {
+            "Content-Type":"application/json",
+        }
+    })
+    const data = await response.json()
+    return data.valid;
+}
+
 export {
     requestItemDeletion,
     requestAddToShoppingList,
     requestDeleteFromShoppingList,
-    requestAddPayloadToShoppingList
+    requestAddPayloadToShoppingList,
+    checkForDuplicatesOK
 }

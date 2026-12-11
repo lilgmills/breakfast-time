@@ -1,6 +1,7 @@
 import { confirmationPopUp , catchConfirmationPopupTimeout, catchTextReplace} from './confirmationPopup.js'
 import { populateErrorNotification, catchTimeout } from './populateErrorNotification.js';
 import { requestItemDeletion, requestAddToShoppingList, requestDeleteFromShoppingList } from './API-functions.js';
+import { checkForDuplicatesOK } from './API-functions.js'
 
 const allRows = document.querySelectorAll('tr.ingredient-inventory-display');
 const confirmModal = document.querySelector("#modal-are-you-sure");
@@ -394,19 +395,7 @@ const activateCreateItemModal = () => {
 addItemToInventoryButton.addEventListener("click", activateCreateItemModal);
 
 
-async function checkForDuplicatesOK(ingredientName) {
-    const response = await fetch("inventory/duplicates", {
-        method: "POST",
-        body: JSON.stringify({
-            "name": ingredientName,
-        }),
-        headers: {
-            "Content-Type":"application/json",
-        }
-    })
-    const data = await response.json()
-    return data.valid;
-}
+
 
 function populateErrorMessageForItemCreation(errorMessage) {
     
