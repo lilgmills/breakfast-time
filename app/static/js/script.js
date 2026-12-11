@@ -1,7 +1,7 @@
 const allChecks = document.querySelectorAll(".shopping-item");
 const addItemsButton = document.getElementById("add-items-to-list");
-import { confirmationPopUp } from "./confirmationPopup.js";
-import { populateErrorNotification , catchTimeout} from "./populateErrorNotification.js";
+
+import { requestAddPayloadToShoppingList } from "./API-functions.js";
 
 allChecks.forEach((checkbox)=>{
     checkbox.addEventListener("change", ()=>{
@@ -34,7 +34,6 @@ requiredIngredientsContentParents.forEach((parent)=>{
 })
 
 addItemsButton.addEventListener('click', async (event) => {
-    event.preventDefault();
 
     const checkedItems = document.querySelectorAll(".shopping-item:checked");
 
@@ -42,30 +41,5 @@ addItemsButton.addEventListener('click', async (event) => {
     console.log(JSON.stringify({
                 items: payload,
             }))
-
-    try {
-        const response = await fetch('/add_shopping_items', {
-            method: "POST",
-            body: JSON.stringify({
-                items: payload,
-            }),
-            headers: {
-                "Content-Type": "application/json"
-            },
-            redirect: "manual"
-        })
-
-        if (response.ok) {
-            console.log("Shopping list successfully updated!");
-            confirmationPopUp("Shopping list successfully updated!");
-
-        } else {
-            console.error(error, "Request failed:", response.status);
-        }
-    }
-    catch (error) {
-        populateErrorNotification("Shopping list could not be updated");
-        console.error(error, "Error sending shopping list")
-    }
-        
+    requestAddPayloadToShoppingList(payload);        
 })

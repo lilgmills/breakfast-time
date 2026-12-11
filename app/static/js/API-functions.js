@@ -1,3 +1,6 @@
+import { confirmationPopUp } from "./confirmationPopup.js";
+import { populateErrorNotification , catchTimeout} from "./populateErrorNotification.js";
+
 // send request item deletion the formatted id (id=_41)
 const requestItemDeletion = async (ingredient_id) => {
     try {
@@ -73,9 +76,36 @@ const requestDeleteFromShoppingList = async (ingredient_id) => {
     }
 }
 
+const requestAddPayloadToShoppingList = async (payload) => {
+    try {
+        const response = await fetch('/add_shopping_items', {
+            method: "POST",
+            body: JSON.stringify({
+                items: payload,
+            }),
+            headers: {
+                "Content-Type": "application/json"
+            },
+            redirect: "manual"
+        })
+
+        if (response.ok) {
+            console.log("Shopping list successfully updated!");
+            confirmationPopUp("Shopping list successfully updated!");
+
+        } else {
+            console.error(error, "Request failed:", response.status);
+        }
+    }
+    catch (error) {
+        populateErrorNotification("Shopping list could not be updated");
+        console.error(error, "Error sending shopping list")
+    }
+}
 
 export {
     requestItemDeletion,
     requestAddToShoppingList,
-    requestDeleteFromShoppingList
+    requestDeleteFromShoppingList,
+    requestAddPayloadToShoppingList
 }
