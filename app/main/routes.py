@@ -10,7 +10,7 @@ from .data_helpers import *
 
 @main.route('/')
 def index():
-    results = find_breakfasts_missing_ingredients()
+    results = find_breakfasts_missing_ingredients(breakfasts)
     return render_template("index.html", **results)
 
 @main.route('/menu')

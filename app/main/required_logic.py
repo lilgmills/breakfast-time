@@ -1,6 +1,5 @@
 from .data_helpers import select_by_breakfast_from_breakfast_ingredients
-from .data_helpers import get_ingredient, ingredient_lookup
-from .data_helpers import breakfasts, ingredients, breakfast_ingredients
+from .data_helpers import get_ingredient
 
 
 def is_missing_ingredients(breakfast):
@@ -33,18 +32,18 @@ def is_missing_ingredients(breakfast):
                 else: breakfast_info["optional_groups_missing_all"][group_num] = False
                 
     for optional_group_num, missing in breakfast_info["optional_groups_missing_all"].items():
-            if(missing):
-                ingredients_list = []
-                for breakfast_ingredient in selected_ingredients:
-                    if breakfast_ingredient["optional_group"] and breakfast_ingredient["optional_group"] == optional_group_num:
-                        ingredient = get_ingredient(breakfast_ingredient["ingredient_id"])
-                        ingredients_list.append(ingredient)
-            
-                breakfast_info["missing_optional_group_ingredients"].append({"optional_group_num": optional_group_num, "ingredients_list": ingredients_list})
+        if(missing):
+            ingredients_list = []
+            for breakfast_ingredient in selected_ingredients:
+                if breakfast_ingredient["optional_group"] and breakfast_ingredient["optional_group"] == optional_group_num:
+                    ingredient = get_ingredient(breakfast_ingredient["ingredient_id"])
+                    ingredients_list.append(ingredient)
+        
+            breakfast_info["missing_optional_group_ingredients"].append({"optional_group_num": optional_group_num, "ingredients_list": ingredients_list})
     
     return breakfast_info
 
-def find_breakfasts_missing_ingredients():
+def find_breakfasts_missing_ingredients(breakfasts):
     results = {
         "complete_breakfasts":[],
         "breakfasts_missing_ingredients":[]
