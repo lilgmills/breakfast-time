@@ -50,10 +50,10 @@ def breakfasts(): return load_csv_data("breakfast.csv")
 def ingredients(): return load_csv_data("ingredient.csv")
 def breakfast_ingredients(): return load_csv_data("breakfast_ingredient.csv")
 
-def select_by_breakfast_from_breakfast_ingredients(breakfast_id): return [_ for _ in breakfast_ingredients() if _["breakfast_id"] == breakfast_id] # DATA/BUSINESS mix
+def select_by_breakfast_from_breakfast_ingredients(breakfast_id, breakfast_ingredients): return [_ for _ in breakfast_ingredients if _["breakfast_id"] == breakfast_id] # DATA/BUSINESS mix
 
-def ingredient_lookup(): return {
-    ingredient["ingredient_id"] : ingredient for ingredient in ingredients()
+def ingredient_lookup(ingredients): return {
+    ingredient["ingredient_id"] : ingredient for ingredient in ingredients
 }
 
-def get_ingredient(id): return ingredient_lookup()[id]
+def get_ingredient(id, lookup): return lookup[id]

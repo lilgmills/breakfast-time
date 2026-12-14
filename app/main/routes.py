@@ -4,13 +4,13 @@ from app.main import main
 from flask import Flask, render_template, request, jsonify
 import html
 
-from .required_logic import find_breakfasts_missing_ingredients, is_missing_ingredients
+from .required_logic import find_breakfasts_missing_ingredients
 from .data_helpers import *
 
 
 @main.route('/')
 def index():
-    results = find_breakfasts_missing_ingredients(breakfasts)
+    results = find_breakfasts_missing_ingredients(breakfasts(), breakfast_ingredients(), ingredients())
     return render_template("index.html", **results)
 
 @main.route('/menu')
