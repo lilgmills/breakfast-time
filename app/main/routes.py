@@ -2,7 +2,7 @@
 
 from app.main import main
 from flask import Flask, render_template, request, jsonify
-import html
+
 
 from .required_logic import find_breakfasts_missing_ingredients
 from .data_helpers import *
@@ -10,6 +10,7 @@ from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients
 from .data_helpers import _shopping_list
 
 from .delete_ingredient_data import *
+from .create_ingredient import *
 
 
 @main.route('/')
@@ -79,7 +80,7 @@ def inventory():
 
 @main.route("/inventory/duplicates", methods=["POST"])
 def check_for_duplicates():
-    ingredients = load_csv_data("ingredient.csv")
+    ingredients = _ingredients()
     new_name = request.get_json()["name"]
     
     for ingredient in ingredients:
@@ -122,45 +123,22 @@ def toggle_inventory(ingredient_id):
     
 @main.route("/inventory/create", methods=['POST'])
 def create_new_ingredient():
-    ingredients = load_csv_data("ingredient.csv")
-    ingredient_lookup = {
-        ingredient["ingredient_id"] : ingredient for ingredient in ingredients
-    }
+    ingredients = _ingredients()
     
-    
-    #check for null is already done on the client side:
-    #check for duplicate name is done server side
-    
-    #check if name is already in the ingredients list
-    #non-case sensitive
-    
-    
-    new_name = html.escape(request.get_json()["ingredient_name"])
-    
-    new_name_not_case_sens = new_name.lower().strip()
-    
-    auto_increment = 0
-    
+    #pre-process user-created name
+    new_ingredient_name = preprocess_name(request.get_json()["ingredient_name"])
     for ingredient in ingredients:
-        if new_name_not_case_sens == ingredient["ingredient_id"].lower().strip():
-            
-            return jsonify({
-                "success":False,
-                "message":"User submitted a duplicate name"
-                }), 200
-        auto_increment = max(auto_increment, int(ingredient["ingredient_id"]))
+        if new_ingredient_name == ingredient["ingredient_id"].lower().strip():
+            return duplicate_response()
     
-    new_id = str(auto_increment+1)
-    # add new item to csv
-    fieldnames = ["ingredient_id","ingredient_name","in_inventory"]
-    new_record = {"ingredient_id":new_id,
-                  "ingredient_name":new_name,
-                  "in_inventory":request.get_json()["in_inventory"]}
-    append_csv_file("ingredient.csv", fieldnames, new_record)
+    new_id = auto_increment_max_id()
+    
+    add_new_item_to_csv(new_id, new_ingredient_name, request.get_json()["in_inventory"])
+    
     return jsonify({
         "success":True,
         "new_id":new_id,
-        "message":"{} was inserted into inventory".format(new_name)
+        "message":"{} was inserted into inventory".format(new_ingredient_name)
         }), 200
     
 @main.route("/inventory/delete/<ingredient_id>")

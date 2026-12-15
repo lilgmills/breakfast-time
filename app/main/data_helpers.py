@@ -63,3 +63,6 @@ def id_lookup(ingredients): return {
 }
 
 def get_from(id, lookup): return lookup[id]
+
+def _max_id():
+    return load_csv_data("max_id.csv")[0]["max_id"]
