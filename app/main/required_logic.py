@@ -1,9 +1,9 @@
 from .data_helpers import select_by_breakfast_from_breakfast_ingredients
-from .data_helpers import ingredient_lookup, get_ingredient
+from .data_helpers import id_lookup, get_from
 
 
 def is_missing_ingredients(breakfast, breakfast_ingredients, ingredients):
-    lookup = ingredient_lookup(ingredients)
+    lookup = id_lookup(ingredients)
     breakfast_info = {
         "id": breakfast["breakfast_id"],
         "has_required_ingredients":True,
@@ -15,12 +15,12 @@ def is_missing_ingredients(breakfast, breakfast_ingredients, ingredients):
     selected_ingredients = select_by_breakfast_from_breakfast_ingredients(breakfast_info["id"], breakfast_ingredients)
     
     for breakfast_ingredient in selected_ingredients:
-        ingredient = get_ingredient(breakfast_ingredient["ingredient_id"], lookup)
+        ingredient = get_from(breakfast_ingredient["ingredient_id"], lookup)
         if not ingredient["in_inventory"] and not breakfast_ingredient["optional_group"]:
             breakfast_info["has_required_ingredients"] = False
             breakfast_info["required_ingredients_missing"].append(ingredient)
     for breakfast_ingredient in selected_ingredients:
-        ingredient = get_ingredient(breakfast_ingredient["ingredient_id"], lookup) # DATA
+        ingredient = get_from(breakfast_ingredient["ingredient_id"], lookup) # DATA
                 
         if breakfast_ingredient["optional_group"]:
             group_num = breakfast_ingredient["optional_group"]
@@ -37,7 +37,7 @@ def is_missing_ingredients(breakfast, breakfast_ingredients, ingredients):
             ingredients_list = []
             for breakfast_ingredient in selected_ingredients:
                 if breakfast_ingredient["optional_group"] and breakfast_ingredient["optional_group"] == optional_group_num:
-                    ingredient = get_ingredient(breakfast_ingredient["ingredient_id"], lookup)
+                    ingredient = get_from(breakfast_ingredient["ingredient_id"], lookup)
                     ingredients_list.append(ingredient)
         
             breakfast_info["missing_optional_group_ingredients"].append({"optional_group_num": optional_group_num, "ingredients_list": ingredients_list})

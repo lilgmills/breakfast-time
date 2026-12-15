@@ -15,10 +15,7 @@ def index():
 
 @main.route('/menu')
 def menu():
-    # read csv the breakfast file
-    # pass the breakfasts
-    breakfasts = load_csv_data("breakfast.csv")
-    return render_template("menu.html", **{"breakfasts": breakfasts})
+    return render_template("menu.html", **{"breakfasts": breakfasts()})
 
 # view a breakfast's recipe on its own page
 @main.route('/menu/<breakfast_id>')
@@ -164,7 +161,7 @@ def create_new_ingredient():
     
 @main.route("/inventory/delete/<ingredient_id>")
 def delete_ingredient(ingredient_id):
-    ingredients = load_csv_data("ingredient.csv")
+    ingredients = ingredients()
     
     # create a lookup dictionary for ingredients
     ingredient_lookup = {
