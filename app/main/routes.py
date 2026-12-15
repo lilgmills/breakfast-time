@@ -131,7 +131,7 @@ def create_new_ingredient():
     
     new_id = auto_increment_max_id()
     
-    add_new_item_to_csv(new_id, new_ingredient_name, request.get_json()["in_inventory"])
+    add_new_item_to_csv(new_id, new_ingredient_name, requested_name)
     
     return success_response(new_id, new_ingredient_name)
     
