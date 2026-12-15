@@ -6,16 +6,20 @@ import html
 
 from .required_logic import find_breakfasts_missing_ingredients
 from .data_helpers import *
+from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients
+from .data_helpers import _shopping_list
+
+from .delete_ingredient_data import *
 
 
 @main.route('/')
 def index():
-    results = find_breakfasts_missing_ingredients(breakfasts(), breakfast_ingredients(), ingredients())
+    results = find_breakfasts_missing_ingredients(_breakfasts(), _breakfast_ingredients(), _ingredients())
     return render_template("index.html", **results)
 
 @main.route('/menu')
 def menu():
-    return render_template("menu.html", **{"breakfasts": breakfasts()})
+    return render_template("menu.html", **{"breakfasts": _breakfasts()})
 
 # view a breakfast's recipe on its own page
 @main.route('/menu/<breakfast_id>')
@@ -161,68 +165,21 @@ def create_new_ingredient():
     
 @main.route("/inventory/delete/<ingredient_id>")
 def delete_ingredient(ingredient_id):
-    ingredients = ingredients()
-    
-    # create a lookup dictionary for ingredients
-    ingredient_lookup = {
-        ingredient["ingredient_id"] : ingredient for ingredient in ingredients
-    }
-    
-    shopping_list = load_csv_data("shopping_list.csv")
-    shopping_list_lookup = [item["ingredient_id"] for item in shopping_list]
-    rewrite_shopping_list = str(ingredient_id) in shopping_list_lookup
-    rewrite_rows = [{"ingredient_id":id} for id in shopping_list_lookup if id != ingredient_id]
-    
-    breakfast_ingredients = load_csv_data("breakfast_ingredient.csv")
-    rewrite_breakfast_csv = [breakfast_ingredient for breakfast_ingredient in breakfast_ingredients if breakfast_ingredient["ingredient_id"] != ingredient_id]
-    
-    
-    if (str(ingredient_id) in ingredient_lookup):
-        name = ingredient_lookup[ingredient_id]["ingredient_name"]
-        
-        rows = [ingredient for ingredient in ingredients if ingredient["ingredient_id"] != str(ingredient_id)]
-        print(rows)
-        for row in rows:
-            row["in_inventory"] = 1 if row["in_inventory"] else 0
-        
-        try:
-            with open(get_path_to_csv_file("ingredient.csv"), mode='w', newline='', encoding='utf-8') as file:
-                fieldnames=["ingredient_id","ingredient_name","in_inventory"]
-                writer = csv.DictWriter(file, fieldnames)
-                header_row = [{"ingredient_id":"ingredient_id","ingredient_name":"ingredient_name","in_inventory":"in_inventory"}]
-                writer.writerows(header_row + rows)
-                
-            with open(get_path_to_csv_file("breakfast_ingredient.csv"), mode='w', newline='', encoding='utf-8') as file:
-                fieldnames=["breakfast_id","ingredient_id","optional_group"]
-                writer = csv.DictWriter(file, fieldnames)
-                header_row = [{"breakfast_id":"breakfast_id","ingredient_id":"ingredient_id","optional_group":"optional_group"}]
-                writer.writerows(header_row + rewrite_breakfast_csv)
-                
-            if rewrite_shopping_list:
-                with open(get_path_to_csv_file("shopping_list.csv"), mode='w', newline='', encoding='utf-8') as file:
-                    fieldnames= ["ingredient_id"]
-                    writer = csv.DictWriter(file, fieldnames)
-                    header_row = [{"ingredient_id":"ingredient_id"}]
-                    writer.writerows(header_row + rewrite_rows)
-                    
-            response = jsonify({
-                    "success": True,
-                    "message": "ID = {} deleted ({})".format(ingredient_id, name)
-                })
-        except:
-            response = jsonify({
-                    "success": False,
-                    "message": "Error occured. ID = {} was not deleted ({})".format(ingredient_id, name)
-                })
-        
-    else:
+    ingredients = _ingredients()
+    ingredient_lookup = id_lookup(ingredients)
+    if not ingredient_exists(ingredient_id, ingredient_lookup):
         print("Error message: we could not find {}".format(ingredient_id))
-        response = jsonify({
-                "success": False,
-                "message": "ID = {} was not found and could not be deleted".format(ingredient_id)
-            })   
+        return not_found_response(ingredient_id)  
+    breakfast_ingredients = _breakfast_ingredients()
+    shopping_list = _shopping_list()
     
-    return response
+    ingredient_name = ingredient_lookup[ingredient_id]["ingredient_name"]
+    success = delete_ingredient_data(ingredient_id, breakfast_ingredients, ingredients, shopping_list)
+    
+    if(not success):
+        return failure_response(ingredient_id, ingredient_name)
+        
+    return success_response(ingredient_id, ingredient_name)
     
 
 @main.route("/shopping")

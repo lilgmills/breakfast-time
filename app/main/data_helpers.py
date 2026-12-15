@@ -46,10 +46,15 @@ def append_csv_file(f_name, fieldnames, record):
 def load_csv_data(f_name):
     return read_csv_file(get_path_to_csv_file(f_name))
 
-def breakfasts(): return load_csv_data("breakfast.csv")
-def ingredients(): return load_csv_data("ingredient.csv")
-def breakfast_ingredients(): return load_csv_data("breakfast_ingredient.csv")
-def shopping_list(): return load_csv_data("shopping_list.csv")
+def write_to_file(filename, fieldnames, header_row, rows):
+    with open(get_path_to_csv_file(filename), mode='w', newline='', encoding='utf-8') as file:
+        writer = csv.DictWriter(file, fieldnames)
+        writer.writerows(header_row + rows)
+
+def _breakfasts(): return load_csv_data("breakfast.csv")
+def _ingredients(): return load_csv_data("ingredient.csv")
+def _breakfast_ingredients(): return load_csv_data("breakfast_ingredient.csv")
+def _shopping_list(): return load_csv_data("shopping_list.csv")
 
 def select_by_breakfast_from_breakfast_ingredients(breakfast_id, breakfast_ingredients): return [_ for _ in breakfast_ingredients if _["breakfast_id"] == breakfast_id] # DATA/BUSINESS mix
 
