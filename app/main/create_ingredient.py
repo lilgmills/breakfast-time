@@ -1,15 +1,30 @@
 from html import escape
 from flask import jsonify
-from .data_helpers import append_csv_file, write_to_file, _max_id
+from .data_helpers import append_csv_file, write_to_file
+from .data_helpers import _max_id
 
 
 def preprocess_name(new_ingredient_name):
-    return escape(new_ingredient_name).lower().strip()
+    return escape(new_ingredient_name).strip()
+
+def unique_name(new_ingredient_name, ingredients):
+    for ingredient in ingredients:
+        if new_ingredient_name.lower() == ingredient["ingredient_id"].lower().strip():
+            return False
+    return True
 
 def duplicate_response():
     return jsonify({
         "success":False,
         "message":"User submitted a duplicate name"
+        }), 200
+    
+    
+def success_response(new_id, new_ingredient_name):
+    return jsonify({
+        "success":True,
+        "new_id":new_id,
+        "message":"{} was inserted into inventory".format(new_ingredient_name)
         }), 200
     
     

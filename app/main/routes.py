@@ -123,23 +123,17 @@ def toggle_inventory(ingredient_id):
     
 @main.route("/inventory/create", methods=['POST'])
 def create_new_ingredient():
-    ingredients = _ingredients()
+    requested_name = request.get_json()["ingredient_name"]
+    new_ingredient_name = preprocess_name(requested_name)
     
-    #pre-process user-created name
-    new_ingredient_name = preprocess_name(request.get_json()["ingredient_name"])
-    for ingredient in ingredients:
-        if new_ingredient_name == ingredient["ingredient_id"].lower().strip():
-            return duplicate_response()
+    if not unique_name(new_ingredient_name, _ingredients()):
+        return duplicate_response()
     
     new_id = auto_increment_max_id()
     
     add_new_item_to_csv(new_id, new_ingredient_name, request.get_json()["in_inventory"])
     
-    return jsonify({
-        "success":True,
-        "new_id":new_id,
-        "message":"{} was inserted into inventory".format(new_ingredient_name)
-        }), 200
+    return success_response(new_id, new_ingredient_name)
     
 @main.route("/inventory/delete/<ingredient_id>")
 def delete_ingredient(ingredient_id):
