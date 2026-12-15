@@ -10,7 +10,10 @@ from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients
 from .data_helpers import _shopping_list
 
 from .delete_ingredient_data import *
-from .create_ingredient import *
+from .create_ingredient_data import *
+
+from .update_ingredient_data import success_update_response, failed_update_response
+from .update_ingredient_data import update_inventory_data, update_inventory_for
 
 
 @main.route('/')
@@ -84,7 +87,7 @@ def check_for_duplicates():
     new_name = request.get_json()["name"]
     
     for ingredient in ingredients:
-        if new_name == ingredient["ingredient_name"]:
+        if new_name.lower() == ingredient["ingredient_name"].lower():
             return {"valid": False}
     return {"valid": True}
 
@@ -92,43 +95,25 @@ def check_for_duplicates():
 # toggle an ingredient's in_inventory value
 @main.route("/inventory/<ingredient_id>")
 def toggle_inventory(ingredient_id):
-    ingredients = load_csv_data("ingredient.csv")
-        
-    # create a lookup dictionary for ingredients
-    ingredient_lookup = {
-        ingredient["ingredient_id"] : ingredient for ingredient in ingredients
-    }
+    ingredients = _ingredients()
+    lookup = id_lookup(ingredients)
+    id = ingredient_id
+    name = lookup[id]["ingredient_name"]
     
-    for ingredient in ingredients:
-        ingredient["in_inventory"] = "0" if not ingredient["in_inventory"] else "1"
-        if ingredient["ingredient_id"] == ingredient_id:
-            ingredient["in_inventory"] = "0" if ingredient["in_inventory"] == "1" else "1"
-            
-            
-            
-    with open(get_path_to_csv_file("ingredient.csv"), mode='w', newline='', encoding='utf-8') as file:
-        fieldnames=["ingredient_id","ingredient_name","in_inventory"]
-        writer = csv.DictWriter(file, fieldnames)
-        header_row = [{"ingredient_id":"ingredient_id","ingredient_name":"ingredient_name","in_inventory":"in_inventory"}]
-        writer.writerows(header_row + ingredients)
+    #this changes ingredients in-memory as a side effect
+    update_inventory_for(id, ingredients)
     
-    message = "Inventory for {} updated to '{}'. (ingredient_id = {})".format(ingredient_lookup[ingredient_id]["ingredient_name"],
-                                                                             "Yes" if ingredient_lookup[ingredient_id] == 1 else "No",
-                                                                             ingredient_id)
+    #this writes the new updated ingredients data to the file
+    if(not update_inventory_data(ingredients)):
+        return failed_update_response(name, id)
     
-    return jsonify({
-            "success":True,
-            "message": message
-        }), 200
+    return success_update_response(name, id, lookup)
     
 @main.route("/inventory/create", methods=['POST'])
 def create_new_ingredient():
     requested_name = request.get_json()["ingredient_name"]
     in_inventory = request.get_json()["in_inventory"]
     new_ingredient_name = preprocess_name(requested_name)
-    
-    if not unique_name(new_ingredient_name, _ingredients()):
-        return duplicate_response()
     
     new_id = auto_increment_max_id()
     
@@ -146,7 +131,7 @@ def delete_ingredient(ingredient_id):
     breakfast_ingredients = _breakfast_ingredients()
     shopping_list = _shopping_list()
     
-    ingredient_name = ingredient_lookup[ingredient_id]["ingredient_name"]
+    ingredient_name = get_from(ingredient_id, ingredient_lookup)["ingredient_name"]
     success = delete_ingredient_data(ingredient_id, breakfast_ingredients, ingredients, shopping_list)
     
     if(not success):

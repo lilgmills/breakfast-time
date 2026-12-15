@@ -7,12 +7,6 @@ from .data_helpers import _max_id
 def preprocess_name(new_ingredient_name):
     return escape(new_ingredient_name).strip()
 
-def unique_name(new_ingredient_name, ingredients):
-    for ingredient in ingredients:
-        if new_ingredient_name.lower() == ingredient["ingredient_id"].lower().strip():
-            return False
-    return True
-
 def duplicate_response():
     return jsonify({
         "success":False,
