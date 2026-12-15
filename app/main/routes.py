@@ -124,6 +124,7 @@ def toggle_inventory(ingredient_id):
 @main.route("/inventory/create", methods=['POST'])
 def create_new_ingredient():
     requested_name = request.get_json()["ingredient_name"]
+    in_inventory = request.get_json()["in_inventory"]
     new_ingredient_name = preprocess_name(requested_name)
     
     if not unique_name(new_ingredient_name, _ingredients()):
@@ -131,7 +132,7 @@ def create_new_ingredient():
     
     new_id = auto_increment_max_id()
     
-    add_new_item_to_csv(new_id, new_ingredient_name, requested_name)
+    add_new_item_to_csv(new_id, new_ingredient_name, in_inventory)
     
     return success_response(new_id, new_ingredient_name)
     
