@@ -3,7 +3,7 @@ from .data_helpers import id_lookup, get_from
 
 
 def is_missing_ingredients(breakfast, breakfast_ingredients, ingredients):
-    lookup = id_lookup(ingredients)
+    lookup = id_lookup(ingredients, "ingredient_id")
     breakfast_info = {
         "id": breakfast["breakfast_id"],
         "has_required_ingredients":True,

@@ -15,6 +15,8 @@ from .create_ingredient_data import *
 from .update_ingredient_data import success_update_response, failed_update_response
 from .update_ingredient_data import update_inventory_data, update_inventory_for
 
+from .read_breakfast_data import get_ingredients_for
+
 
 @main.route('/')
 def index():
@@ -28,43 +30,21 @@ def menu():
 # view a breakfast's recipe on its own page
 @main.route('/menu/<breakfast_id>')
 def breakfast(breakfast_id):
-    breakfasts = load_csv_data("breakfast.csv")
-    for b in breakfasts:
-        if b["breakfast_id"] == breakfast_id:
-            breakfast = b
-            break
-    ingredients = load_csv_data("ingredient.csv")
+    breakfast_ingredients = _breakfast_ingredients()
+    ingredients = _ingredients()
+    breakfasts = _breakfasts()
     
-    # create a lookup dictionary for ingredients
-    ingredient_lookup = {
-        ingredient["ingredient_id"] : ingredient for ingredient in ingredients
-    }
+    ingredients_for_breakfast = get_ingredients_for(breakfast_id, breakfast_ingredients, ingredients)
     
-    def get_ingredient(id): return ingredient_lookup[id]
+    required_ingredients = ingredients_for_breakfast["required_ingredients"]
+    optional_ingredient_groups = ingredients_for_breakfast["optional_ingredient_groups"]
     
-    breakfast_ingredients = load_csv_data("breakfast_ingredient.csv")
-    def select_by_breakfast_from_breakfast_ingredients(breakfast_id): return [_ for _ in breakfast_ingredients if _["breakfast_id"] == breakfast_id]
-    
-    selected_breakfast_ingredients = select_by_breakfast_from_breakfast_ingredients(breakfast_id)
-    
-    required_ingredients = []
-    optional_ingredient_groups = {}
-    
-    for breakfast_ingredient in selected_breakfast_ingredients:
-        ingredient_id = breakfast_ingredient["ingredient_id"]
-        ingredient = get_ingredient(ingredient_id)
-        
-        if breakfast_ingredient["optional_group"]:
-            if breakfast_ingredient["optional_group"] in optional_ingredient_groups:
-                optional_ingredient_groups[breakfast_ingredient["optional_group"]].append(ingredient)
-            else:
-                optional_ingredient_groups[breakfast_ingredient["optional_group"]] = [ingredient]
-        else:
-            required_ingredients.append(ingredient)
-    
-    
-    
-    return render_template("breakfast.html", **{"breakfast":breakfast, "required_ingredients":required_ingredients, "optional_ingredient_groups":optional_ingredient_groups})
+    breakfast_lookup = id_lookup(breakfasts, "breakfast_id")
+    this_breakfast = get_from(breakfast_id, breakfast_lookup)
+    return render_template("breakfast.html", **{
+        "breakfast":this_breakfast,
+        "required_ingredients":required_ingredients,
+        "optional_ingredient_groups":optional_ingredient_groups})
 
 @main.route("/inventory")
 def inventory():
@@ -96,7 +76,7 @@ def check_for_duplicates():
 @main.route("/inventory/<ingredient_id>")
 def toggle_inventory(ingredient_id):
     ingredients = _ingredients()
-    lookup = id_lookup(ingredients)
+    lookup = id_lookup(ingredients, "ingredient_id")
     id = ingredient_id
     name = lookup[id]["ingredient_name"]
     
@@ -124,7 +104,7 @@ def create_new_ingredient():
 @main.route("/inventory/delete/<ingredient_id>")
 def delete_ingredient(ingredient_id):
     ingredients = _ingredients()
-    ingredient_lookup = id_lookup(ingredients)
+    ingredient_lookup = id_lookup(ingredients, "ingredient_id")
     if not ingredient_exists(ingredient_id, ingredient_lookup):
         print("Error message: we could not find {}".format(ingredient_id))
         return not_found_response(ingredient_id)  
