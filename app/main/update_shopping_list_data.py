@@ -1,4 +1,3 @@
-from flask import jsonify
 from .data_helpers import append_csv_file
 
 def add_these_to_shopping_list(new_shopping_items, shopping_list):
@@ -7,9 +6,9 @@ def add_these_to_shopping_list(new_shopping_items, shopping_list):
 
     try: 
         merge_write(new_shopping_items, shopping_list, "ingredient_id", "shopping_list.csv")
-        return success_response()
+        return True
     except: 
-        return failure_response()
+        return False
     
 def merge_write(list1, set1, attribute, filename):
     for value in list1:
@@ -17,14 +16,3 @@ def merge_write(list1, set1, attribute, filename):
             record = {attribute: value}
             append_csv_file(filename, [attribute], record)
     
-def failure_response():
-    return jsonify({
-        "success":False,
-        "message": "Error updating shopping list."
-    }), 200
-    
-def success_response():
-    return jsonify({
-        "success":True,
-        "message": "Shopping list updated"
-    }), 200

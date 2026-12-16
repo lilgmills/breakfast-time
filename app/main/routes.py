@@ -3,19 +3,18 @@
 from app.main import main
 from flask import Flask, render_template, request, jsonify
 
+from .json_response import *
 
 from .required_logic import find_breakfasts_missing_ingredients
 from .data_helpers import *
-from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients
-from .data_helpers import _shopping_list
+from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients, _shopping_list
 
 from .create_ingredient_data import *
 
-from .read_breakfast_data import get_ingredients_for
+from .read_breakfast_ingredients_data import *
 
-from .update_ingredient_data import success_update_response, failed_update_response
-from .update_ingredient_data import update_inventory_data, update_inventory_for
-from .update_shopping_list_data import add_these_to_shopping_list
+from .update_ingredient_data import *
+from .update_shopping_list_data import *
 
 from .delete_ingredient_data import *
 
@@ -79,16 +78,19 @@ def toggle_inventory(ingredient_id):
     ingredients = _ingredients()
     lookup = id_lookup(ingredients, "ingredient_id")
     id = ingredient_id
-    name = lookup[id]["ingredient_name"]
+    
+    ingredient = get_from(id, lookup)
+    name = ingredient["ingredient_name"]
+    in_inventory = ingredient["in_inventory"]
     
     #this changes ingredients in-memory as a side effect
     update_inventory_for(id, ingredients)
     
     #this writes the new updated ingredients data to the file
     if(not update_inventory_data(ingredients)):
-        return failed_update_response(name, id)
+        return update_ingredient_data_fail_response(name, id)
     
-    return success_update_response(name, id, lookup)
+    return update_ingredient_data_success_response(name, id, in_inventory)
     
 @main.route("/inventory/create", methods=['POST'])
 def create_new_ingredient():
@@ -98,9 +100,11 @@ def create_new_ingredient():
     
     new_id = auto_increment_max_id()
     
-    add_new_item_to_csv(new_id, new_ingredient_name, in_inventory)
-    
-    return success_response(new_id, new_ingredient_name)
+    try:
+        add_new_item_to_csv(new_id, new_ingredient_name, in_inventory)
+        return create_ingredient_data_success_response(new_id, new_ingredient_name)
+    except:
+        return create_ingredient_data_fail_response(new_id, new_ingredient_name)
     
 @main.route("/inventory/delete/<ingredient_id>")
 def delete_ingredient(ingredient_id):
@@ -108,7 +112,7 @@ def delete_ingredient(ingredient_id):
     ingredient_lookup = id_lookup(ingredients, "ingredient_id")
     if not ingredient_exists(ingredient_id, ingredient_lookup):
         print("Error message: we could not find {}".format(ingredient_id))
-        return not_found_response(ingredient_id)  
+        return delete_ingredient_data_not_found_response(ingredient_id)  
     breakfast_ingredients = _breakfast_ingredients()
     shopping_list = _shopping_list()
     
@@ -116,9 +120,9 @@ def delete_ingredient(ingredient_id):
     success = delete_ingredient_data(ingredient_id, breakfast_ingredients, ingredients, shopping_list)
     
     if(not success):
-        return failure_response(ingredient_id, ingredient_name)
+        return delete_ingredient_data_failure_response(ingredient_id, ingredient_name)
         
-    return success_response(ingredient_id, ingredient_name)
+    return delete_ingredient_data_success_response(ingredient_id, ingredient_name)
     
 
 @main.route("/shopping")
@@ -141,9 +145,9 @@ def add_to_shopping_list():
     data = request.get_json()
     new_shopping_items = data.get("items", [])
     shopping_list = _shopping_list()
-    response = add_these_to_shopping_list(new_shopping_items, shopping_list)
-    return response
-    
+    if not add_these_to_shopping_list(new_shopping_items, shopping_list):
+        return update_shopping_list_data_failure_response()
+    return update_shopping_list_data_success_response()
     
 @main.route('/remove_shopping_item', methods=['POST'])
 def remove_from_shopping_list():
@@ -176,32 +180,8 @@ def remove_from_shopping_list():
 
 # Returns the names of breakfasts that use a particular ingredient
 @main.route("/ingredients/from/<ingredient_id>")
-def get_recipes_that_use(ingredient_id):
-    def select_breakfast_ingredients_by_ingredient(id):
-        breakfast_ingredients = load_csv_data("breakfast_ingredient.csv")
-        return [breakfast_ingredient for breakfast_ingredient in breakfast_ingredients if breakfast_ingredient["ingredient_id"]==id]
-    
-    select_breakfasts = select_breakfast_ingredients_by_ingredient(ingredient_id)
-    
-    def make_breakfast_lookup_by_id():
-        breakfasts = load_csv_data("breakfast.csv")
-        return {breakfast["breakfast_id"] : breakfast for breakfast in breakfasts}
-    
-    breakfast_lookup = make_breakfast_lookup_by_id()
-    
-    required_breakfasts = []
-    optional_breakfasts = []
-    
-    for breakfast_ingredient in select_breakfasts:
-        breakfast = breakfast_lookup[breakfast_ingredient["breakfast_id"]]
-        if breakfast_ingredient["optional_group"]:
-            optional_breakfasts.append(breakfast)
-        else:
-            required_breakfasts.append(breakfast)           
-    
-    
-    return jsonify({
-        "success": True,
-        "breakfasts": 
-            {"required_for": required_breakfasts,
-             "optional_for": optional_breakfasts}}), 200
+def get_breakfasts_that_use(ingredient_id):    
+    breakfasts = _breakfasts()
+    breakfast_ingredients = _breakfast_ingredients()
+    required_breakfasts, optional_breakfasts = get_breakfasts_for(breakfasts, breakfast_ingredients, ingredient_id)
+    return read_breakfast_ingredients_data_success_response(required_breakfasts, optional_breakfasts)

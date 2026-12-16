@@ -1,6 +1,4 @@
 from .data_helpers import write_to_file
-from flask import jsonify
-
 
 def ingredient_exists(ingredient_id, lookup):
     return str(ingredient_id in lookup)
@@ -35,21 +33,3 @@ def delete_ingredient_data(ingredient_id, breakfast_ingredients, ingredients, sh
         return True
     except:
         return False
-
-def not_found_response(ingredient_id):
-    return jsonify({
-        "success": False,
-        "message": "ID = {} was not found and could not be deleted".format(ingredient_id)
-    })
-    
-def success_response(ingredient_id, ingredient_name):
-    return jsonify({
-        "success": True,
-        "message": "ID = {} deleted ({})".format(ingredient_id, ingredient_name)
-    })
-    
-def failure_response(ingredient_id, ingredient_name):
-    return jsonify({
-        "success": False,
-        "message": "Error occured. ID = {} was not deleted ({})".format(ingredient_id, ingredient_name)
-    })

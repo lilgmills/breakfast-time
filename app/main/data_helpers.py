@@ -57,6 +57,7 @@ def _breakfast_ingredients(): return load_csv_data("breakfast_ingredient.csv")
 def _shopping_list(): return load_csv_data("shopping_list.csv")
 
 def select_by_breakfast_from_breakfast_ingredients(breakfast_id, breakfast_ingredients): return [_ for _ in breakfast_ingredients if _["breakfast_id"] == breakfast_id] # DATA/BUSINESS mix
+def select_breakfast_ingredients_by_ingredient(id, breakfast_ingredients): return [breakfast_ingredient for breakfast_ingredient in breakfast_ingredients if breakfast_ingredient["ingredient_id"]==id]
 
 def id_lookup(items, attribute): return {
     item[attribute] : item for item in items
