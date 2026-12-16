@@ -9,14 +9,15 @@ from .data_helpers import *
 from .data_helpers import _breakfasts, _breakfast_ingredients, _ingredients
 from .data_helpers import _shopping_list
 
-from .delete_ingredient_data import *
 from .create_ingredient_data import *
-
-from .update_ingredient_data import success_update_response, failed_update_response
-from .update_ingredient_data import update_inventory_data, update_inventory_for
 
 from .read_breakfast_data import get_ingredients_for
 
+from .update_ingredient_data import success_update_response, failed_update_response
+from .update_ingredient_data import update_inventory_data, update_inventory_for
+from .update_shopping_list_data import add_these_to_shopping_list
+
+from .delete_ingredient_data import *
 
 @main.route('/')
 def index():
@@ -139,31 +140,9 @@ def shopping():
 def add_to_shopping_list():
     data = request.get_json()
     new_shopping_items = data.get("items", [])
-    
-    new_shopping_items = list(set(new_shopping_items))
-    
-    shopping_list = [row["ingredient_id"] for row in load_csv_data("shopping_list.csv")]
-    print(shopping_list)
-    
-    fieldnames = ["ingredient_id"]
-    
-    try: 
-        for ingredient_id in new_shopping_items:
-            if ingredient_id not in shopping_list:
-                record = {"ingredient_id": ingredient_id}
-                append_csv_file("shopping_list.csv", fieldnames, record)
-    except: 
-        return jsonify({
-            "success":False,
-            "message": "Error updating shopping list."
-        }), 200
-        
-    
-    
-    return jsonify({
-        "success":True,
-        "message": "Shopping list updated"
-    }), 200
+    shopping_list = _shopping_list()
+    response = add_these_to_shopping_list(new_shopping_items, shopping_list)
+    return response
     
     
 @main.route('/remove_shopping_item', methods=['POST'])
